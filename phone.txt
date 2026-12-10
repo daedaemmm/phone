@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Phone UI Prototype - Ch.2</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0c10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+
+    .device {
+      width: 100%;
+      max-width: 390px;
+      height: 100%;
+      max-height: 760px;
+      border-radius: 36px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wallpaper {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(255, 196, 77, 0.92), transparent 42%),
+        radial-gradient(circle at 20% 24%, rgba(244, 114, 66, 0.95), transparent 48%),
+        radial-gradient(circle at 72% 62%, rgba(168, 85, 247, 0.78), transparent 52%),
+        radial-gradient(circle at 28% 78%, rgba(190, 24, 93, 0.88), transparent 55%),
+        linear-gradient(160deg, #f97316 0%, #9d174d 55%, #311042 100%);
+      z-index: 0;
+    }
+
+    .status-bar {
+      position: relative;
+      z-index: 30;
+      height: 32px;
+      padding: 6px 18px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .status-bar.dark-text {
+      color: #111827;
+      text-shadow: none;
+      background: #fff;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .battery {
+      width: 20px;
+      height: 10px;
+      border: 1.5px solid currentColor;
+      border-radius: 3px;
+      padding: 1px;
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .battery::after {
+      content: "";
+      position: absolute;
+      right: -3.5px;
+      top: 2.5px;
+      width: 2px;
+      height: 4.5px;
+      background: currentColor;
+      border-radius: 0 2px 2px 0;
+    }
+
+    .battery-fill {
+      width: 100%;
+      height: 100%;
+      background: currentColor;
+      border-radius: 1px;
+    }
+
+    /* ホーム画面 */
+    .home-screen {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 18px 10px;
+    }
+
+    .home-screen.active {
+      display: flex;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px 10px;
+      margin-top: 4px;
+    }
+
+    .app-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .app-item:active .icon-box {
+      transform: scale(0.92);
+      filter: brightness(0.88);
+    }
+
+    .icon-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, filter 0.12s ease;
+      overflow: hidden;
+    }
+
+    .icon-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .app-name {
+      font-size: 10.5px;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .dock {
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 24px;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .dock .app-name {
+      display: none;
+    }
+
+    /* アプリ画面 */
+    .app-view {
+      position: relative;
+      z-index: 15;
+      flex: 1;
+      overflow: hidden;
+      background: #ffffff;
+      color: #111827;
+      display: none;
+      flex-direction: column;
+    }
+
+    .app-view.active {
+      display: flex;
+    }
+
+    .app-bar {
+      height: 40px;
+      padding: 0 14px;
+      background: #ffffff;
+      border-bottom: 0.5px solid #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bar-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .app-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 16px;
+      background: #ffffff;
+      user-select: text;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* フォルダ */
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px 12px;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .f-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .f-icon {
+      width: 58px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .f-doc {
+      width: 42px;
+      height: 48px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 6px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #007aff;
+    }
+
+    .f-lock {
+      position: absolute;
+      right: 2px;
+      bottom: -2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .f-label {
+      font-size: 11.5px;
+      color: #111827;
+      line-height: 1.2;
+      word-break: keep-all;
+    }
+
+    .f-sub {
+      font-size: 10px;
+      color: #8e8e93;
+      line-height: 1.2;
+    }
+
+    /* 画像枠 */
+    .img-box {
+      width: 100%;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      color: #4b5563;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+
+    .img-box img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 6px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .img-fallback {
+      padding: 24px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+      line-height: 1.5;
+    }
+
+    /* 写真アプリ4枚ギャラリー */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .photo-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+
+    .photo-card-fallback {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.4;
+      padding: 6px;
+    }
+
+    /* パスワード入力モーダル */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .ios-alert {
+      width: 270px;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 14px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      color: #111827;
+    }
+
+    .ios-alert-body {
+      padding: 18px 16px 14px;
+    }
+
+    .ios-alert-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .ios-alert-msg {
+      font-size: 12.5px;
+      color: #374151;
+      margin-bottom: 12px;
+    }
+
+    .ios-alert-input {
+      width: 100%;
+      height: 32px;
+      border: 0.5px solid #9ca3af;
+      border-radius: 6px;
+      background: #fff;
+      padding: 0 8px;
+      font-size: 14px;
+      color: #111827;
+      outline: none;
+    }
+
+    .ios-alert-error {
+      font-size: 11px;
+      color: #ef4444;
+      margin-top: 6px;
+      min-height: 14px;
+    }
+
+    .ios-alert-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 0.5px solid #c7c7cc;
+    }
+
+    .ios-alert-btn {
+      height: 42px;
+      background: none;
+      border: none;
+      font-size: 15px;
+      color: #007aff;
+      cursor: pointer;
+    }
+
+    .ios-alert-btn:first-child {
+      border-right: 0.5px solid #c7c7cc;
+    }
+
+    .ios-alert-btn.bold {
+      font-weight: 600;
+    }
+
+    /* メール */
+    .mail-search-pill {
+      background: #ffffff;
+      border-radius: 999px;
+      height: 38px;
+      padding: 0 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .mail-search-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    .mail-search-left input {
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      color: #111827;
+      width: 100%;
+      outline: none;
+    }
+
+    .mail-avatar-top {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mail-section-label {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .mail-row {
+      display: flex;
+      gap: 10px;
+      padding: 8px 4px;
+      align-items: flex-start;
+      border-bottom: 0.5px solid #f3f4f6;
+      cursor: pointer;
+    }
+
+    .mail-row.hidden-mail {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .mail-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .mail-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mail-top-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .mail-sender {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .mail-date {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .mail-subject {
+      font-size: 12px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .mail-snippet {
+      font-size: 11.5px;
+      color: #6b7280;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mail-detail-box {
+      padding: 4px 0;
+    }
+
+    .mail-detail-head {
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mail-detail-subj {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .mail-detail-meta {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .mail-detail-body {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #1f2937;
+      white-space: pre-wrap;
+    }
+
+    /* トークアプリ（LINE風UI） */
+    .chat-list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 4px;
+      border-bottom: 0.5px solid #e5e7eb;
+      cursor: pointer;
+    }
+
+    .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-room {
+      background: #8cabd9;
+      margin: -10px -16px;
+      padding: 12px 12px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .chat-msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .chat-msg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .chat-bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-width: 78%;
+    }
+
+    .chat-sender-name {
+      font-size: 10.5px;
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    .chat-bubble {
+      background: #ffffff;
+      color: #111827;
+      padding: 8px 11px;
+      border-radius: 14px;
+      border-top-left-radius: 4px;
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    /* 電話アプリ */
+    .phone-seg-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .phone-seg {
+      background: #eef0f4;
+      border-radius: 8px;
+      padding: 2px;
+      display: inline-flex;
+    }
+
+    .phone-seg-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #111827;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .phone-seg-btn.active {
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+
+    .phone-big-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111827;
+      margin: 2px 0 8px;
+    }
+
+    .call-row {
+      padding: 8px 2px;
+      border-bottom: 0.5px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .call-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .call-name.missed {
+      color: #ef4444;
+    }
+
+    .call-sub {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .call-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .info-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.2px solid #007aff;
+      color: #007aff;
+      font-size: 11px;
+      font-style: italic;
+      font-family: Georgia, serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .keypad-num-display {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 500;
+      color: #111827;
+      margin: 2px 0 8px;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px 18px;
+      max-width: 240px;
+      margin: 0 auto;
+    }
+
+    .k-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      border: none;
+      background: #f1f3f5;
+      color: #111827;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin: 0 auto;
+    }
+
+    .k-digit {
+      font-size: 21px;
+      line-height: 1.05;
+    }
+
+    .k-sub {
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      color: #374151;
+    }
+
+    .keypad-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      max-width: 240px;
+      margin: 10px auto 0;
+    }
+
+    .call-dial-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      border: none;
+      background: #22c55e;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 0 auto;
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: #6b7280;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0 auto;
+    }
+
+    .phone-tabs {
+      height: 46px;
+      border-top: 0.5px solid #e5e7eb;
+      background: #f9fafb;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .p-tab {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      color: #8e8e93;
+      cursor: pointer;
+    }
+
+    .p-tab.active {
+      color: #007aff;
+    }
+
+    /* ブラウザ・共通パーツ */
+    .line-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .line-box input {
+      flex: 1;
+      height: 36px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 14px;
+      color: #111827;
+      background: #fff;
+    }
+
+    .line-box button {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: none;
+      background: #007aff;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .search-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f9fafb;
+      margin-bottom: 10px;
+    }
+
+    .search-card-url {
+      font-size: 10.5px;
+      color: #6b7280;
+      margin-bottom: 2px;
+    }
+
+    .search-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-bottom: 6px;
+    }
+
+    .search-card-body {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #374151;
+    }
+
+    .search-spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 11.5px;
+    }
+
+    .search-spec-table td {
+      padding: 4px 6px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .search-spec-table td:first-child {
+      color: #6b7280;
+      width: 34%;
+    }
+
+    .white-row {
+      padding: 11px 4px;
+      border-bottom: 0.5px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      color: #111827;
+      gap: 8px;
+    }
+
+    .doc-box {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #1f2937;
+      padding: 4px 2px;
+    }
+
+    .doc-box p {
+      margin: 0 0 10px;
+    }
+
+    .locked-notice {
+      margin: auto;
+      text-align: center;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .calc-disp {
+      background: #f3f4f6;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: right;
+      font-size: 26px;
+      margin-bottom: 10px;
+      color: #111827;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .c-key {
+      height: 46px;
+      border-radius: 12px;
+      border: none;
+      background: #f3f4f6;
+      color: #111827;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .c-key.op {
+      background: #007aff;
+      color: #fff;
+    }
+
+    /* 下部ナビゲーション */
+    .bottom-nav {
+      height: 40px;
+      background: #f3f4f6;
+      border-top: 0.5px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      position: relative;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .bottom-nav.on-home {
+      background: rgba(0, 0, 0, 0.25);
+      border-top: none;
+    }
+
+    .nav-action {
+      background: none;
+      border: none;
+      color: #111827;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 20px;
+    }
+
+    .bottom-nav.on-home .nav-action {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="device">
+    <div class="wallpaper"></div>
+
+    <div class="status-bar" id="statusBar">
+      <span>0:42</span>
+      <div class="status-right">
+        <span>5G</span>
+        <div class="battery"><div class="battery-fill"></div></div>
+      </div>
+    </div>
+
+    <main class="home-screen active" id="homeScreen">
+      <div class="app-grid" id="homeGrid"></div>
+      <div class="dock" id="homeDock"></div>
+    </main>
+
+    <section class="app-view" id="appView">
+      <div class="app-bar" id="appBar">
+        <div class="bar-title" id="appTitle">App</div>
+      </div>
+      <div class="app-body" id="appBody"></div>
+      <div id="appFooter"></div>
+    </section>
+
+    <div class="modal-backdrop" id="passModal">
+      <div class="ios-alert">
+        <div class="ios-alert-body">
+          <div class="ios-alert-title" id="modalTitle">ロックされています</div>
+          <div class="ios-alert-msg" id="modalMsg">パスワードを入力してください</div>
+          <input type="text" class="ios-alert-input" id="modalPassInput" autocomplete="off" />
+          <div class="ios-alert-error" id="modalError"></div>
+        </div>
+        <div class="ios-alert-actions">
+          <button class="ios-alert-btn" id="modalCancel">キャンセル</button>
+          <button class="ios-alert-btn bold" id="modalOk">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav on-home" id="bottomNav">
+      <button class="nav-action" id="btnBack">＜</button>
+      <button class="nav-action" id="btnHome">○</button>
+    </div>
+  </div>
+
+  <script>
+    // パスワード・解答定義
+    const KEYS = {
+      folder: "6284",          // 大舘クリニック電話番号の下4桁（999-700-6284）
+      photosApp: "1000",       // 謎A（こころ＝夏目漱石＝千円札）
+      fileA: "1979",           // 謎B（ピラミッド・昭和54年硬貨・大舘クリニックの共通年）
+      chatApp: "4829",         // ファイル「カメラロール」に記載されるトークアプリのパス
+      fileB: "芍薬",           // 謎C（牡丹・リリーに並ぶ花）
+      calcTrickResult: "7391", // 123456789+123456789= で出現する4桁
+      fileC: "7391",           // ファイル「電卓」のパス
+      unlockChars: ["8", "2", "5", "ト"],
+      masterUnlock: "825ト"    // 全ロック解除アプリのパスワード
+    };
+
+    const ICONS = {
+      photos: `<svg viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#fff"/><g transform="translate(30,30)"><ellipse cx="0" cy="-11" rx="6.5" ry="11" fill="#ff3b30" opacity="0.85"/><ellipse cx="0" cy="-11" rx="6.5" ry="11" fill="#ff9500" opacity="0.85" transform="rotate(45)"/><ellipse cx="0" cy="-11" rx="6.5" ry="11" fill="#ffcc00" opacity="0.85" transform="rotate(90)"/><ellipse cx="0" cy="-11" rx="6.5" ry="11" fill="#34c759" opacity="0.85" transform="rotate(135)"/><ellipse cx="0" cy="-11" rx="6.5" ry="11" fill="#32ade6" opacity="0.85" transform="rotate(180)"/><ellipse cx="0" cy="-11" rx="6.5" ry="11" fill="#007aff" opacity="0.85" transform="rotate(225)"/><ellipse cx="0" cy="-11" rx="6.5" ry="11" fill="#af52de" opacity="0.85" transform="rotate(270)"/><ellipse cx="0" cy="-11" rx="6.5" ry="11" fill="#ff2d55" opacity="0.85" transform="rotate(315)"/></g></svg>`,
+      browser: `<svg viewBox="0 0 60 60"><defs><linearGradient id="gBr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="60" height="60" rx="14" fill="url(#gBr)"/><circle cx="30" cy="30" r="20" fill="none" stroke="#fff" stroke-width="2"/><polygon points="30,14 34,30 30,27 26,30" fill="#ff3b30"/><polygon points="30,46 34,30 30,33 26,30" fill="#fff"/></svg>`,
+      folder: `<svg viewBox="0 0 60 60"><defs><linearGradient id="gFd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect width="60" height="60" rx="14" fill="url(#gFd)"/><path d="M12 20 C12 18 14 17 16 17 L25 17 L28 21 L44 21 C46 21 48 23 48 25 L48 41 C48 43 46 45 44 45 L16 45 C14 45 12 43 12 41 Z" fill="#fff" opacity="0.95"/></svg>`,
+      settings: `<svg viewBox="0 0 60 60"><defs><linearGradient id="gSt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9ca3af"/><stop offset="100%" stop-color="#4b5563"/></linearGradient></defs><rect width="60" height="60" rx="14" fill="url(#gSt)"/><circle cx="30" cy="30" r="14" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="5 3.5"/><circle cx="30" cy="30" r="6" fill="url(#gSt)" stroke="#fff" stroke-width="2.5"/></svg>`,
+      mail: `<svg viewBox="0 0 60 60"><defs><linearGradient id="gMl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="60" height="60" rx="14" fill="url(#gMl)"/><rect x="13" y="19" width="34" height="22" rx="3" fill="#fff"/><polyline points="14,20 30,32 46,20" fill="none" stroke="#2563eb" stroke-width="2.5"/></svg>`,
+      chat: `<svg viewBox="0 0 60 60"><defs><linearGradient id="gCh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#16a34a"/></linearGradient></defs><rect width="60" height="60" rx="14" fill="url(#gCh)"/><path d="M30 16 C20.6 16 13 22.1 13 29.6 C13 33.4 14.9 36.8 18 39.2 L16.5 44.5 L22.4 42 C24.8 42.8 27.3 43.2 30 43.2 C39.4 43.2 47 37.1 47 29.6 C47 22.1 39.4 16 30 16 Z" fill="#fff"/></svg>`,
+      calc: `<svg viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#1f2937"/><rect x="14" y="13" width="32" height="10" rx="2.5" fill="#9ca3af"/><circle cx="18" cy="31" r="3" fill="#fff"/><circle cx="30" cy="31" r="3" fill="#fff"/><circle cx="42" cy="31" r="3" fill="#f97316"/><circle cx="18" cy="42" r="3" fill="#fff"/><circle cx="30" cy="42" r="3" fill="#fff"/><circle cx="42" cy="42" r="3" fill="#f97316"/></svg>`,
+      memo: `<svg viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#fff"/><rect width="60" height="15" rx="14" fill="#facc15"/><rect y="8" width="60" height="7" fill="#facc15"/><line x1="12" y1="26" x2="48" y2="26" stroke="#e5e7eb" stroke-width="2"/><line x1="12" y1="35" x2="48" y2="35" stroke="#e5e7eb" stroke-width="2"/><line x1="12" y1="44" x2="48" y2="44" stroke="#e5e7eb" stroke-width="2"/></svg>`,
+      unlockAll: `<svg viewBox="0 0 60 60"><defs><linearGradient id="gUn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/></linearGradient></defs><rect width="60" height="60" rx="14" fill="url(#gUn)"/><rect x="19" y="27" width="22" height="17" rx="3" fill="#fff"/><path d="M23 27 V21 a7 7 0 0 1 14 0 v6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="35.5" r="2.2" fill="#9f1239"/></svg>`,
+      phone: `<svg viewBox="0 0 60 60"><defs><linearGradient id="gPh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#16a34a"/></linearGradient></defs><rect width="60" height="60" rx="14" fill="url(#gPh)"/><path d="M21 16 L26 16 L28.5 23 L25.5 26 C27.2 29.8 30.2 32.8 34 34.5 L37 31.5 L44 34 L44 39 C44 41.2 42.2 43 40 43 C27.3 43 17 32.7 17 20 C17 17.8 18.8 16 21 16 Z" fill="#fff"/></svg>`
+    };
+
+    const FOLDER_SVG = `<svg width="42" height="36" viewBox="0 0 48 40"><path d="M4 8 C4 6 6 5 8 5 L18 5 L21 9 L40 9 C42 9 44 11 44 13 L44 34 C44 36 42 38 40 38 L8 38 C6 38 4 36 4 34 Z" fill="#38bdf8"/></svg>`;
+    const LOCK_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11 V7 a4 4 0 0 1 8 0 v4"/></svg>`;
+
+    const GRID_APPS = [
+      { key: "photos", label: "写真" },
+      { key: "browser", label: "ブラウザ" },
+      { key: "folder", label: "フォルダ" },
+      { key: "settings", label: "設定" },
+      { key: "mail", label: "メール" },
+      { key: "chat", label: "トーク" },
+      { key: "calc", label: "電卓" },
+      { key: "memo", label: "メモ" },
+      { key: "unlockAll", label: "全ロック解除" }
+    ];
+
+    const DOCK_APPS = ["phone", "browser", "chat", "photos"];
+
+    const state = {
+      currentApp: null,
+      allUnlocked: false,
+      photosUnlocked: false,
+      chatUnlocked: false,
+      folderOpen: false,
+      insideFile: null,
+      filesOpen: { A: false, B: false, C: false },
+      selectedPhotoIdx: null,
+      selectedMailId: null,
+      chatInRoom: false,
+      calcMailUnlocked: false,
+      autoMemos: [],
+      lastSearch: "",
+      calc: "0",
+      calcReset: false,
+      phoneTab: "recents",
+      recentsFilter: "all",
+      dialedNumber: "",
+      callBanner: ""
+    };
+
+    let onModalConfirm = null;
+
+    const statusBar = document.getElementById("statusBar");
+    const homeScreen = document.getElementById("homeScreen");
+    const appView = document.getElementById("appView");
+    const appBar = document.getElementById("appBar");
+    const appTitle = document.getElementById("appTitle");
+    const appBody = document.getElementById("appBody");
+    const appFooter = document.getElementById("appFooter");
+    const bottomNav = document.getElementById("bottomNav");
+    const passModal = document.getElementById("passModal");
+    const modalPassInput = document.getElementById("modalPassInput");
+    const modalError = document.getElementById("modalError");
+
+    function addAutoMemo(entry) {
+      if (!state.autoMemos.some((m) => m.id === entry.id)) {
+        state.autoMemos.push(entry);
+      }
+    }
+
+    function initHomeIcons() {
+      document.getElementById("homeGrid").innerHTML = GRID_APPS.map((a) => `
+        <div class="app-item" data-app="${a.key}">
+          <div class="icon-box">${ICONS[a.key]}</div>
+          <span class="app-name">${a.label}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("homeDock").innerHTML = DOCK_APPS.map((k) => `
+        <div class="app-item" data-app="${k}">
+          <div class="icon-box">${ICONS[k]}</div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll("[data-app]").forEach((el) => {
+        el.addEventListener("click", () => handleAppLaunch(el.dataset.app));
+      });
+    }
+
+    function openPasswordModal(callback, title = "ロックされています", msg = "パスワードを入力してください") {
+      onModalConfirm = callback;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMsg").textContent = msg;
+      modalPassInput.value = "";
+      modalError.textContent = "";
+      passModal.classList.add("active");
+      setTimeout(() => modalPassInput.focus(), 40);
+    }
+
+    function closePasswordModal() {
+      passModal.classList.remove("active");
+      onModalConfirm = null;
+    }
+
+    document.getElementById("modalCancel").addEventListener("click", closePasswordModal);
+    document.getElementById("modalOk").addEventListener("click", () => {
+      const val = modalPassInput.value.trim();
+      if (!onModalConfirm) return;
+      const ok = onModalConfirm(val);
+      if (ok !== false) {
+        closePasswordModal();
+      } else {
+        modalError.textContent = "パスワードが違います";
+      }
+    });
+
+    function handleAppLaunch(appKey) {
+      if (appKey === "unlockAll") {
+        if (state.allUnlocked) {
+          alert("すべての制限ロックはすでに解除されています。");
+          return;
+        }
+        openPasswordModal((val) => {
+          if (val === KEYS.masterUnlock) {
+            state.allUnlocked = true;
+            state.photosUnlocked = true;
+            state.chatUnlocked = true;
+            state.calcMailUnlocked = true;
+            alert("制限ロックがすべて解除されました。\n端末情報・通話履歴・受信メールがすべて閲覧可能になりました。");
+            return true;
+          }
+          return false;
+        });
+        return;
+      }
+
+      if (appKey === "photos" && !state.photosUnlocked && !state.allUnlocked) {
+        openPasswordModal((val) => {
+          if (val === KEYS.photosApp) {
+            state.photosUnlocked = true;
+            openApp("photos");
+            return true;
+          }
+          return false;
+        });
+        return;
+      }
+
+      if (appKey === "chat" && !state.chatUnlocked && !state.allUnlocked) {
+        openPasswordModal((val) => {
+          if (val === KEYS.chatApp) {
+            state.chatUnlocked = true;
+            openApp("chat");
+            return true;
+          }
+          return false;
+        });
+        return;
+      }
+
+      openApp(appKey);
+    }
+
+    function goHome() {
+      state.currentApp = null;
+      state.insideFile = null;
+      state.selectedPhotoIdx = null;
+      state.selectedMailId = null;
+      state.chatInRoom = false;
+      appView.classList.remove("active");
+      homeScreen.classList.add("active");
+      statusBar.classList.remove("dark-text");
+      bottomNav.classList.add("on-home");
+    }
+
+    function goBack() {
+      if (!state.currentApp) return;
+      if (state.currentApp === "folder" && state.insideFile) {
+        state.insideFile = null;
+        renderFolder();
+        return;
+      }
+      if (state.currentApp === "photos" && state.selectedPhotoIdx !== null) {
+        state.selectedPhotoIdx = null;
+        renderApp("photos");
+        return;
+      }
+      if (state.currentApp === "mail" && state.selectedMailId !== null) {
+        state.selectedMailId = null;
+        renderApp("mail");
+        return;
+      }
+      if (state.currentApp === "chat" && state.chatInRoom) {
+        state.chatInRoom = false;
+        renderApp("chat");
+        return;
+      }
+      goHome();
+    }
+
+    function openApp(appKey) {
+      state.currentApp = appKey;
+      state.insideFile = null;
+      state.selectedPhotoIdx = null;
+      state.selectedMailId = null;
+      state.chatInRoom = false;
+      homeScreen.classList.remove("active");
+      appView.classList.add("active");
+      statusBar.classList.add("dark-text");
+      bottomNav.classList.remove("on-home");
+      renderApp(appKey);
+    }
+
+    document.getElementById("btnHome").addEventListener("click", goHome);
+    document.getElementById("btnBack").addEventListener("click", goBack);
+
+    function setHeader(titleText, showBar = true) {
+      appBar.style.display = showBar ? "flex" : "none";
+      appTitle.textContent = titleText;
+      appFooter.innerHTML = "";
+    }
+
+    function renderApp(appKey) {
+      if (appKey === "photos") {
+        renderPhotos();
+      } else if (appKey === "browser") {
+        setHeader("ブラウザ");
+        appBody.innerHTML = `
+          <div class="line-box">
+            <input id="qInput" type="text" placeholder="検索キーワードを入力" value="${state.lastSearch}" />
+            <button id="qBtn">検索</button>
+          </div>
+          <div id="qResult">${renderSearchResult(state.lastSearch)}</div>
+        `;
+        document.getElementById("qBtn").addEventListener("click", () => {
+          const val = document.getElementById("qInput").value.trim();
+          state.lastSearch = val;
+          document.getElementById("qResult").innerHTML = renderSearchResult(val);
+        });
+      } else if (appKey === "folder") {
+        renderFolder();
+      } else if (appKey === "mail") {
+        renderMail();
+      } else if (appKey === "phone") {
+        renderPhone();
+      } else if (appKey === "settings") {
+        renderSettings();
+      } else if (appKey === "chat") {
+        renderChat();
+      } else if (appKey === "memo") {
+        renderMemo();
+      } else if (appKey === "calc") {
+        renderCalc();
+      }
+    }
+
+    /* 写真アプリ（4枚構成） */
+    function renderPhotos() {
+      const photos = [
+        { title: "写真 1", fallback: "ピラミッド", src: "images/pyramid.webp" },
+        { title: "写真 2", fallback: "昭和54年 100円玉", src: "images/coin1979.jpg" },
+        { title: "写真 3", fallback: "大舘クリニック", src: "images/clinic.png" },
+        { title: "写真 4", fallback: "これらの共通点は？（西暦4桁）", src: "images/photo_q.png" }
+      ];
+
+      if (state.selectedPhotoIdx !== null) {
+        const p = photos[state.selectedPhotoIdx];
+        setHeader(p.title);
+        appBody.innerHTML = `
+          <div class="img-box" style="flex:1; min-height:260px;">
+            <img src="${p.src}" alt="${p.fallback}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <div class="img-fallback" style="display:none;">${p.fallback}</div>
+          </div>
+        `;
+        return;
+      }
+
+      setHeader("写真");
+      appBody.innerHTML = `
+        <div class="photo-grid">
+          ${photos.map((p, idx) => `
+            <div class="photo-card" data-pidx="${idx}">
+              <img src="${p.src}" alt="${p.fallback}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div class="photo-card-fallback" style="display:none;">${p.fallback}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.querySelectorAll("[data-pidx]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.selectedPhotoIdx = Number(el.dataset.pidx);
+          renderPhotos();
+        });
+      });
+    }
+
+    /* メールアプリ（全ロック解除後は「※非表示」なしで全件表示） */
+    function renderMail() {
+      const baseMails = [
+        {
+          id: "m1",
+          visible: true,
+          sender: "システム通知",
+          initial: "S",
+          color: "#2563eb",
+          date: "7月21日",
+          subject: "フォルダのパスワードについて",
+          snippet: "端末内フォルダのパスワードは大舘クリニックの…",
+          body: "端末内フォルダのロックパスワードは、\n「大舘クリニックの電話番号の下4桁」に設定されています。"
+        },
+        {
+          id: "m2",
+          visible: state.calcMailUnlocked || state.allUnlocked,
+          sender: "トリビア通信",
+          initial: "T",
+          color: "#10b981",
+          date: "7月20日",
+          subject: "電卓アプリの裏技について",
+          snippet: "電卓アプリには色んな裏技や面白い遊び方が…",
+          body: "電卓アプリには色んな裏技や面白い遊び方があるのをご存知ですか？\n\nたとえば「12345679 × 好きな1桁の数字 × 9」を計算すると、選んだ数字がズラッと並びます。\n\n他にも知りたい人はブラウザ検索！"
+        },
+        {
+          id: "m3",
+          visible: state.allUnlocked,
+          sender: "憑后会 事務局",
+          initial: "憑",
+          color: "#dc2626",
+          date: "7月22日",
+          subject: "三崎商店街の件",
+          snippet: "本日の集合場所と時刻について",
+          body: "本日の件、予定通り三崎商店街にて合流願います。\n時間厳守でお越しください。"
+        },
+        {
+          id: "m4",
+          visible: state.allUnlocked,
+          sender: "古澤 和紀",
+          initial: "和",
+          color: "#4b5563",
+          date: "7月21日",
+          subject: "話がある",
+          snippet: "良紀、一度冷静になって話を聞け",
+          body: "お前が関わっている連中のこと、すべて調べがついた。\n一度会って話そう。連絡をくれ。"
+        },
+        {
+          id: "m5",
+          visible: state.allUnlocked,
+          sender: "佐々木",
+          initial: "佐",
+          color: "#059669",
+          date: "7月19日",
+          subject: "来週の飯の件",
+          snippet: "駅前でいいなら19時くらいでどう？",
+          body: "お疲れー。来週の飯だけど、駅前でいいなら19時くらいでどう？\nまたトークの方で連絡するわ。"
+        },
+        {
+          id: "m6",
+          visible: state.allUnlocked,
+          sender: "ポイント案内",
+          initial: "P",
+          color: "#f59e0b",
+          date: "7月18日",
+          subject: "期間限定ポイントのお知らせ",
+          snippet: "今月末で失効するポイントがあります",
+          body: "いつもご利用ありがとうございます。\n今月末で失効予定のポイントが320ptございます。"
+        },
+        {
+          id: "m7",
+          visible: state.allUnlocked,
+          sender: "配送センター",
+          initial: "配",
+          color: "#0284c7",
+          date: "7月16日",
+          subject: "お荷物お届け完了のお知らせ",
+          snippet: "ご指定の宅配ボックスへ配達を完了しました",
+          body: "お荷物の配達を完了いたしました。\n宅配ボックス3番にお預けしております。"
+        },
+        {
+          id: "m8",
+          visible: state.allUnlocked,
+          sender: "高橋",
+          initial: "高",
+          color: "#7c3aed",
+          date: "7月14日",
+          subject: "先日はありがとう",
+          snippet: "また時間あるときにでも飲もう",
+          body: "先日はわざわざありがとう！\nまた落ち着いたら時間あるときにでも飲もう。"
+        }
+      ];
+
+      if (state.selectedMailId) {
+        const m = baseMails.find((x) => x.id === state.selectedMailId);
+        setHeader("メール");
+        appBody.innerHTML = `
+          <div class="mail-detail-box">
+            <div class="mail-detail-head">
+              <div class="mail-detail-subj">${m.subject}</div>
+              <div class="mail-detail-meta">差出人: ${m.sender}（${m.date}）</div>
+            </div>
+            <div class="mail-detail-body">${m.body}</div>
+          </div>
+        `;
+        return;
+      }
+
+      setHeader("", false);
+      appBody.innerHTML = `
+        <div class="mail-search-pill">
+          <div class="mail-search-left"><span>=</span><input type="text" placeholder="メールを検索" readonly /></div>
+          <div class="mail-avatar-top">${state.allUnlocked ? "良" : "?"}</div>
+        </div>
+        <div class="mail-section-label">受信トレイ</div>
+        ${baseMails.map((m) => `
+          <div class="mail-row ${m.visible ? "" : "hidden-mail"}" data-mid="${m.visible ? m.id : ""}">
+            <div class="mail-circle" style="background:${m.visible ? m.color : "#9ca3af"};">${m.visible ? m.initial : "?"}</div>
+            <div class="mail-content">
+              <div class="mail-top-line">
+                <span class="mail-sender">${m.visible ? m.sender : "※非表示"}</span>
+                <span class="mail-date">${m.visible ? m.date : ""}</span>
+              </div>
+              <div class="mail-subject">${m.visible ? m.subject : "※非表示"}</div>
+              <div class="mail-snippet">${m.visible ? m.snippet : "※非表示"}</div>
+            </div>
+          </div>
+        `).join("")}
+      `;
+
+      document.querySelectorAll("[data-mid]").forEach((el) => {
+        if (!el.dataset.mid) return;
+        el.addEventListener("click", () => {
+          state.selectedMailId = el.dataset.mid;
+          renderMail();
+        });
+      });
+    }
+
+    /* トークアプリ（佐々木との会話履歴） */
+    function renderChat() {
+      if (!state.chatInRoom) {
+        setHeader("トーク");
+        appBody.innerHTML = `
+          <div class="chat-list-item" id="openSasakiChat">
+            <div class="chat-avatar">佐</div>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between;">
+                <strong style="font-size:14px;">佐々木</strong>
+                <span style="font-size:11px; color:#6b7280;">昨日</span>
+              </div>
+              <div style="font-size:12px; color:#6b7280; margin-top:2px;">じゃ、よろしく〜</div>
+            </div>
+          </div>
+        `;
+        document.getElementById("openSasakiChat").addEventListener("click", () => {
+          state.chatInRoom = true;
+          renderChat();
+        });
+        return;
+      }
+
+      setHeader("佐々木");
+      const msgs = [
+        "この前保存してもらったファイルのパスワード教えてなかったな",
+        "駅前にできた立ち食い蕎麦屋の店名覚えてるか？",
+        "その店名がパスワードになってる",
+        "ヒントは隣が坐禅教室牡丹でその隣がウォーキングスクールリリーだ",
+        "じゃ、よろしく〜"
+      ];
+
+      appBody.innerHTML = `
+        <div class="chat-room">
+          ${msgs.map((t) => `
+            <div class="chat-msg-row">
+              <div class="chat-msg-avatar">佐</div>
+              <div class="chat-bubble-wrap">
+                <span class="chat-sender-name">佐々木</span>
+                <div class="chat-bubble">${t}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    /* ブラウザ検索結果 */
+    function renderSearchResult(q) {
+      if (!q) return "";
+      const norm = q.replace(/\s+/g, " ").trim();
+
+      if (norm.includes("大舘クリニック")) {
+        return `
+          <div class="search-card">
+            <div class="search-card-url">https://odate-clinic.example.jp</div>
+            <div class="search-card-title">大舘クリニック｜地域密着の内科・外科・救急対応</div>
+            <div class="search-card-body">
+              三崎町エリアで40年以上にわたり地域医療を支える総合クリニックです。一般内科・外科のほか、急患の受け入れも行っています。
+              <table class="search-spec-table">
+                <tr><td>所在地</td><td>三崎町2-14-8</td></tr>
+                <tr><td>開業</td><td><strong>1979年</strong>（昭和54年）</td></tr>
+                <tr><td>診療時間</td><td>9:00〜12:30 / 14:30〜18:00</td></tr>
+                <tr><td>電話番号</td><td><strong>999-700-6284</strong></td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="search-card">
+            <div class="search-card-url">https://local-med-guide.example.jp/odate</div>
+            <div class="search-card-title">大舘クリニックの口コミ・施設情報 - 地域医療ナビ</div>
+            <div class="search-card-body">
+              1979年開業の歴史ある医院。駐車場完備。夜間や休日の急患搬送先として指定されることもあります。問い合わせ代表番号は 999-700-6284。
+            </div>
+          </div>
+        `;
+      }
+      if (norm.includes("ピラミッド")) {
+        return `
+          <div class="search-card">
+            <div class="search-card-url">https://world-heritage-db.example.jp/memphis</div>
+            <div class="search-card-title">メンフィスとその墓地遺跡（ピラミッド） - 世界遺産データベース</div>
+            <div class="search-card-body">
+              エジプト・カイロ郊外のギーザからダハシュールにかけて広がる古代エジプト王国時代のピラミッド群および関連遺跡。クフ王・カフラー王・メンカウラー王の三大ピラミッドが特に有名です。
+              <table class="search-spec-table">
+                <tr><td>登録国</td><td>エジプト・アラブ共和国</td></tr>
+                <tr><td>遺産分類</td><td>文化遺産</td></tr>
+                <tr><td>世界遺産登録</td><td><strong>1979年</strong>（第3回世界遺産委員会）</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="search-card">
+            <div class="search-card-url">https://history-encyclopedia.example.jp/giza</div>
+            <div class="search-card-title">ギザの大ピラミッドの建築と歴史解説</div>
+            <div class="search-card-body">
+              紀元前2500年頃に建設された巨大な石造建築。平均約2.5トンの石灰岩ブロックが約230万個積み上げられており、1979年にユネスコ世界遺産リストへ登録されました。
+            </div>
+          </div>
+        `;
+      }
+      if (norm.includes("昭和54") || norm.includes("和暦") || norm.includes("100円")) {
+        return `
+          <div class="search-card">
+            <div class="search-card-url">https://wareki-convert.example.jp/s54</div>
+            <div class="search-card-title">昭和54年は西暦何年？｜和暦・西暦早見表</div>
+            <div class="search-card-body">
+              昭和から西暦へ換算する場合、昭和の年数に「1925」を足します。
+              <table class="search-spec-table">
+                <tr><td>和暦</td><td>昭和54年</td></tr>
+                <tr><td>西暦</td><td><strong>1979年</strong></td></tr>
+                <tr><td>干支</td><td>己未（つちのとひつじ）</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="search-card">
+            <div class="search-card-url">https://coin-guide.example.jp/100yen</div>
+            <div class="search-card-title">現行100円白銅貨の製造年一覧</div>
+            <div class="search-card-body">
+              昭和42年（1967年）から製造されている桜デザインの100円硬貨。昭和54年銘は1979年に発行された硬貨です。
+            </div>
+          </div>
+        `;
+      }
+      if (norm.includes("蕎麦屋") || norm.includes("そば屋") || norm.includes("立ち食い蕎麦")) {
+        return `
+          <div class="search-card">
+            <div class="search-card-url">https://misaki-town.example.jp/gourmet</div>
+            <div class="search-card-title">三崎駅前の新店・立ち食い蕎麦屋が話題に</div>
+            <div class="search-card-body">
+              三崎駅北口に新しくオープンした立ち食い蕎麦屋。隣には「坐禅教室 牡丹」、その隣には「ウォーキングスクール リリー」が並んでいます。<br/><br/>
+              美人の立ち振る舞いを表すことわざ<strong>「立てば〇〇、座れば牡丹、歩く姿は百合の花」</strong>にちなんだ並びだと地元の間で話題になっています。
+            </div>
+          </div>
+        `;
+      }
+      if (norm.includes("電卓") && norm.includes("裏技")) {
+        return `
+          <div class="search-card">
+            <div class="search-card-url">https://tips-mobile.example.jp/calc-secret</div>
+            <div class="search-card-title">標準電卓アプリの隠しコマンド・裏技まとめ</div>
+            <div class="search-card-body">
+              一部の端末では、電卓の特定計算式を使って端末内の指定ファイルのパスワードを隠す機能が存在します。<br/><br/>
+              電卓で <strong>123456789+123456789=</strong> を打つと、隠しパスワード（数字4桁）が表示されます。
+            </div>
+          </div>
+        `;
+      }
+      return `<div class="white-row"><span>「${q}」に一致する情報は見つかりませんでした</span></div>`;
+    }
+
+    /* フォルダアプリ */
+    function renderFolder() {
+      setHeader("フォルダ");
+      if (!state.folderOpen) {
+        appBody.innerHTML = `
+          <div class="files-grid">
+            <div class="f-item" id="unlockFolderItem">
+              <div class="f-icon">${FOLDER_SVG}<span class="f-lock">${LOCK_SVG}</span></div>
+              <div class="f-label">重要フォルダ</div>
+              <div class="f-sub">ロック中</div>
+            </div>
+          </div>
+        `;
+        document.getElementById("unlockFolderItem").addEventListener("click", () => {
+          openPasswordModal((val) => {
+            if (val === KEYS.folder) {
+              state.folderOpen = true;
+              renderFolder();
+              return true;
+            }
+            return false;
+          });
+        });
+        return;
+      }
+
+      const lockedFiles = [
+        { key: "A", label: "カメラロール" },
+        { key: "B", label: "佐々木" },
+        { key: "C", label: "電卓" }
+      ];
+
+      appBody.innerHTML = `
+        <div class="files-grid">
+          <div class="f-item" id="freeFileItem">
+            <div class="f-icon"><div class="f-doc">TXT</div></div>
+            <div class="f-label">写真アプリについて</div>
+            <div class="f-sub">閲覧可</div>
+          </div>
+          ${lockedFiles.map((f) => `
+            <div class="f-item" data-f="${f.key}">
+              <div class="f-icon">${FOLDER_SVG}${state.filesOpen[f.key] ? "" : `<span class="f-lock">${LOCK_SVG}</span>`}</div>
+              <div class="f-label">${f.label}</div>
+              <div class="f-sub">${state.filesOpen[f.key] ? "解除済" : "ロック中"}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      document.getElementById("freeFileItem").addEventListener("click", () => openInsideFile("FREE"));
+      document.querySelectorAll("[data-f]").forEach((el) => el.addEventListener("click", () => handleFileClick(el.dataset.f)));
+    }
+
+    function handleFileClick(f) {
+      const req = { A: KEYS.fileA, B: KEYS.fileB, C: KEYS.fileC }[f];
+      if (!state.filesOpen[f]) {
+        openPasswordModal((val) => {
+          if (val === req) {
+            state.filesOpen[f] = true;
+            openInsideFile(f);
+            return true;
+          }
+          return false;
+        });
+      } else {
+        openInsideFile(f);
+      }
+    }
+
+    function openInsideFile(f) {
+      state.insideFile = f;
+
+      if (f === "FREE") {
+        setHeader("写真アプリについて");
+        appBody.innerHTML = `
+          <div class="doc-box">
+            <p>写真アプリのロック番号メモ</p>
+            <div class="white-row"><span>こころ</span><span>→ ？？？？</span></div>
+            <div class="white-row"><span>源氏物語</span><span>→ 2000</span></div>
+            <div class="white-row"><span>たけくらべ</span><span>→ 5000</span></div>
+            <div class="white-row"><span>学問のすすめ</span><span>→ 10000</span></div>
+          </div>
+        `;
+      } else if (f === "A") {
+        addAutoMemo({ id: "part1", type: "text", text: `・全ロック解除パス 1文字目：${KEYS.unlockChars[0]}` });
+        addAutoMemo({ id: "chatPass", type: "text", text: `・トークアプリ パスワード：${KEYS.chatApp}` });
+        setHeader("カメラロール");
+        appBody.innerHTML = `
+          <div class="doc-box">
+            <div class="white-row"><span>全ロック解除パス 1文字目</span><strong>${KEYS.unlockChars[0]}</strong></div>
+            <div class="white-row"><span>トークアプリ パスワード</span><strong>${KEYS.chatApp}</strong></div>
+          </div>
+        `;
+      } else if (f === "B") {
+        state.calcMailUnlocked = true;
+        addAutoMemo({ id: "part2", type: "text", text: `・全ロック解除パス 2文字目：${KEYS.unlockChars[1]}` });
+        addAutoMemo({ id: "img1", type: "image", alt: "国名クロスワード 問題文", src: "images/d1.png" });
+        setHeader("佐々木");
+        appBody.innerHTML = `
+          <div class="doc-box">
+            <div class="white-row"><span>全ロック解除パス 2文字目</span><strong>${KEYS.unlockChars[1]}</strong></div>
+            <div class="img-box">
+              <img src="images/d1.png" alt="国名クロスワード 問題文" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div class="img-fallback" style="display:none;">images/d1.png</div>
+            </div>
+          </div>
+        `;
+      } else if (f === "C") {
+        addAutoMemo({ id: "part3", type: "text", text: `・全ロック解除パス 3文字目：${KEYS.unlockChars[2]}` });
+        addAutoMemo({ id: "img2", type: "image", alt: "国名クロスワード 盤面", src: "images/d2.png" });
+        setHeader("電卓");
+        appBody.innerHTML = `
+          <div class="doc-box">
+            <div class="white-row"><span>全ロック解除パス 3文字目</span><strong>${KEYS.unlockChars[2]}</strong></div>
+            <div class="img-box">
+              <img src="images/d2.png" alt="国名クロスワード 盤面" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div class="img-fallback" style="display:none;">images/d2.png</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /* 自動メモアプリ */
+    function renderMemo() {
+      setHeader("メモ");
+      if (state.autoMemos.length === 0) {
+        appBody.innerHTML = `<div class="locked-notice">メモはありません</div>`;
+        return;
+      }
+      appBody.innerHTML = state.autoMemos.map((item) => {
+        if (item.type === "image") {
+          return `
+            <div class="img-box">
+              <img src="${item.src}" alt="${item.alt}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div class="img-fallback" style="display:none;">${item.src}</div>
+            </div>
+          `;
+        }
+        return `<div class="white-row"><span>${item.text}</span></div>`;
+      }).join("");
+    }
+
+    /* 設定アプリ */
+    function renderSettings() {
+      setHeader("設定");
+      if (!state.allUnlocked) {
+        appBody.innerHTML = `
+          <div class="locked-notice">
+            デバイス情報・所有者アカウントは<br/>制限ロックにより保護されています。
+          </div>
+        `;
+        return;
+      }
+      appBody.innerHTML = `
+        <div class="white-row"><span>所有者</span><strong>古澤 良紀</strong></div>
+        <div class="white-row"><span>機種</span><span>Smartphone</span></div>
+        <div class="white-row"><span>アカウント</span><span>y.furusawa@example.jp</span></div>
+      `;
+    }
+
+    /* 電話アプリ */
+    function renderPhone() {
+      setHeader("電話");
+      if (!state.allUnlocked) {
+        appBody.innerHTML = `
+          <div class="locked-notice">
+            通話履歴・連絡先は制限ロックにより<br/>閲覧できません。
+          </div>
+        `;
+        return;
+      }
+
+      setHeader("", false);
+      let bodyHtml = "";
+
+      if (state.phoneTab === "recents") {
+        const logs = [
+          { name: "憑后会 事務局", sub: "携帯電話", count: "(2)", time: "日曜日", missed: false },
+          { name: "東村大学病院", sub: "代表", count: "", time: "日曜日", missed: false },
+          { name: "大舘クリニック", sub: "受付", count: "(2)", time: "日曜日", missed: true },
+          { name: "古澤 和紀", sub: "携帯電話", count: "(5)", time: "土曜日", missed: true }
+        ].filter((item) => state.recentsFilter === "all" || item.missed);
+
+        bodyHtml = `
+          <div class="phone-seg-wrap">
+            <div class="phone-seg">
+              <button class="phone-seg-btn ${state.recentsFilter === "all" ? "active" : ""}" id="segAll">すべて</button>
+              <button class="phone-seg-btn ${state.recentsFilter === "missed" ? "active" : ""}" id="segMissed">不在着信</button>
+            </div>
+          </div>
+          <div class="phone-big-title">履歴</div>
+          ${logs.map((l) => `
+            <div class="call-row">
+              <div><div class="call-name ${l.missed ? "missed" : ""}">${l.name} ${l.count}</div><div class="call-sub">${l.sub}</div></div>
+              <div class="call-right"><span>${l.time}</span><span class="info-circle" data-info="${l.name} (${l.sub})">i</span></div>
+            </div>
+          `).join("")}
+        `;
+      } else if (state.phoneTab === "contacts") {
+        const contacts = [
+          { name: "古澤 良紀（この端末）", sub: "所有者" },
+          { name: "古澤 和紀", sub: "モバイル" },
+          { name: "憑后会 事務局", sub: "連絡先" },
+          { name: "大舘クリニック", sub: "999-700-6284" }
+        ];
+        bodyHtml = `
+          <div class="phone-big-title">連絡先</div>
+          ${contacts.map((c) => `
+            <div class="call-row">
+              <div><div class="call-name">${c.name}</div><div class="call-sub">${c.sub}</div></div>
+              <span class="info-circle" data-info="${c.name} / ${c.sub}">i</span>
+            </div>
+          `).join("")}
+        `;
+      } else if (state.phoneTab === "keypad") {
+        const padData = [
+          { d: "1", s: "" }, { d: "2", s: "ABC" }, { d: "3", s: "DEF" },
+          { d: "4", s: "GHI" }, { d: "5", s: "JKL" }, { d: "6", s: "MNO" },
+          { d: "7", s: "PQRS" }, { d: "8", s: "TUV" }, { d: "9", s: "WXYZ" },
+          { d: "*", s: "" }, { d: "0", s: "+" }, { d: "#", s: "" }
+        ];
+        bodyHtml = `
+          <div class="keypad-num-display">${state.dialedNumber}</div>
+          <div class="keypad-grid">
+            ${padData.map((p) => `<button class="k-btn" data-digit="${p.d}"><span class="k-digit">${p.d}</span><span class="k-sub">${p.s}</span></button>`).join("")}
+          </div>
+          <div class="keypad-actions">
+            <div></div>
+            <button class="call-dial-btn" id="btnDial">発信</button>
+            <button class="del-btn" id="btnDel">削除</button>
+          </div>
+          ${state.callBanner ? `<div class="white-row"><span>${state.callBanner}</span></div>` : ""}
+        `;
+      }
+
+      appBody.innerHTML = bodyHtml;
+      appFooter.innerHTML = `
+        <div class="phone-tabs">
+          <button class="p-tab ${state.phoneTab === "recents" ? "active" : ""}" data-ptab="recents"><span>履歴</span></button>
+          <button class="p-tab ${state.phoneTab === "contacts" ? "active" : ""}" data-ptab="contacts"><span>連絡先</span></button>
+          <button class="p-tab ${state.phoneTab === "keypad" ? "active" : ""}" data-ptab="keypad"><span>キーパッド</span></button>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-ptab]").forEach((btn) => {
+        btn.addEventListener("click", () => { state.phoneTab = btn.dataset.ptab; state.callBanner = ""; renderPhone(); });
+      });
+      const segAll = document.getElementById("segAll");
+      const segMissed = document.getElementById("segMissed");
+      if (segAll) segAll.addEventListener("click", () => { state.recentsFilter = "all"; renderPhone(); });
+      if (segMissed) segMissed.addEventListener("click", () => { state.recentsFilter = "missed"; renderPhone(); });
+      document.querySelectorAll("[data-info]").forEach((el) => el.addEventListener("click", () => alert(el.dataset.info)));
+      document.querySelectorAll("[data-digit]").forEach((btn) => {
+        btn.addEventListener("click", () => { state.dialedNumber += btn.dataset.digit; state.callBanner = ""; renderPhone(); });
+      });
+      const btnDel = document.getElementById("btnDel");
+      if (btnDel) btnDel.addEventListener("click", () => { state.dialedNumber = state.dialedNumber.slice(0, -1); state.callBanner = ""; renderPhone(); });
+      const btnDial = document.getElementById("btnDial");
+      if (btnDial) btnDial.addEventListener("click", () => { if (state.dialedNumber) { state.callBanner = `発信中: ${state.dialedNumber}`; renderPhone(); } });
+    }
+
+    /* 電卓アプリ */
+    function renderCalc() {
+      setHeader("電卓");
+      const keys = ["C","±","%","/","7","8","9","*","4","5","6","-","1","2","3","+","0",".","="];
+      appBody.innerHTML = `
+        <div class="calc-disp" id="cDisp">${state.calc}</div>
+        <div class="calc-grid" id="cPad"></div>
+      `;
+      const pad = document.getElementById("cPad");
+      keys.forEach((k) => {
+        const b = document.createElement("button");
+        b.className = "c-key" + (["/","*","-","+","="].includes(k) ? " op" : "");
+        b.textContent = k;
+        b.addEventListener("click", () => handleCalc(k));
+        pad.appendChild(b);
+      });
+    }
+
+    function handleCalc(k) {
+      const disp = document.getElementById("cDisp");
+      if (k === "C") {
+        state.calc = "0";
+        state.calcReset = false;
+      } else if (k === "±") {
+        if (state.calc !== "0") state.calc = state.calc.startsWith("-") ? state.calc.slice(1) : "-" + state.calc;
+      } else if (k === "=") {
+        const expr = state.calc.replace(/\s+/g, "");
+        if (expr === "123456789+123456789") {
+          state.calc = KEYS.calcTrickResult;
+        } else {
+          try {
+            state.calc = String(Function('"use strict";return (' + expr + ')')());
+          } catch {
+            state.calc = "Error";
+          }
+        }
+        state.calcReset = true;
+      } else {
+        if (state.calc === "0" || state.calcReset) {
+          state.calc = ["/", "*", "-", "+", "%"].includes(k) ? state.calc : k;
+          state.calcReset = false;
+        } else {
+          state.calc += k;
+        }
+      }
+      if (disp) disp.textContent = state.calc;
+    }
+
+    initHomeIcons();
+  </script>
+</body>
+</html>
