@@ -1588,9 +1588,9 @@
               三崎町エリアで40年以上にわたり地域医療を支える総合クリニックです。一般内科・外科のほか、急患の受け入れも行っています。
               <table class="search-spec-table">
                 <tr><td>所在地</td><td>三崎町2-14-8</td></tr>
-                <tr><td>開業</td><td><strong>1979年</strong>（昭和54年）</td></tr>
+                <tr><td>開業</td><td>1979年（昭和54年）</td></tr>
                 <tr><td>診療時間</td><td>9:00〜12:30 / 14:30〜18:00</td></tr>
-                <tr><td>電話番号</td><td><strong>999-700-6284</strong></td></tr>
+                <tr><td>電話番号</td><td>999-700-6284</td></tr>
               </table>
             </div>
           </div>
@@ -1613,7 +1613,7 @@
               <table class="search-spec-table">
                 <tr><td>登録国</td><td>エジプト・アラブ共和国</td></tr>
                 <tr><td>遺産分類</td><td>文化遺産</td></tr>
-                <tr><td>世界遺産登録</td><td><strong>1979年</strong>（第3回世界遺産委員会）</td></tr>
+                <tr><td>世界遺産登録</td><td>1979年（第3回世界遺産委員会）</td></tr>
               </table>
             </div>
           </div>
@@ -1635,7 +1635,7 @@
               昭和から西暦へ換算する場合、昭和の年数に「1925」を足します。
               <table class="search-spec-table">
                 <tr><td>和暦</td><td>昭和54年</td></tr>
-                <tr><td>西暦</td><td><strong>1979年</strong></td></tr>
+                <tr><td>西暦</td><td>1979年</td></tr>
                 <tr><td>干支</td><td>己未（つちのとひつじ）</td></tr>
               </table>
             </div>
@@ -1649,6 +1649,30 @@
           </div>
         `;
       }
+      if (norm.includes("ビックベン") || norm.includes("ビッグベン")) {
+        return `
+          <div class="search-card">
+            <div class="search-card-url">https://uk-landmarks.example.jp/big-ben</div>
+            <div class="search-card-title">ビッグベン（Big Ben）とは？イギリス・ロンドンの時計塔</div>
+            <div class="search-card-body">
+              ビッグベンは、イギリス・ロンドンのテムズ川沿いにあるウェストミンスター宮殿（英国議会議事堂）に併設された大時計台・鐘の愛称です。
+              <table class="search-spec-table">
+                <tr><td>所在地</td><td>イギリス・ロンドン（ウェストミンスター）</td></tr>
+                <tr><td>正式名称</td><td>エリザベス・タワー（2012年に改称）</td></tr>
+                <tr><td>鐘の稼働開始</td><td>1859年</td></tr>
+                <tr><td>高さ</td><td>約96m</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="search-card">
+            <div class="search-card-url">https://trivia-uk.example.jp/big-ben-facts</div>
+            <div class="search-card-title">ビッグベンの豆知識｜名前の由来と時報の仕組み</div>
+            <div class="search-card-body">
+              もともとは塔の内部にある巨大な鐘（重さ約13.7トン）を指す名前でしたが、現在では時計塔全体の通称として広く親しまれています。鐘の名称の由来は、当時の建築監督官ベンジャミン・ホール卿に因む説が有力です。また、時報の「ゴーン」という音はBBCラジオやテレビでもよく知られています。
+            </div>
+          </div>
+        `;
+      }
       if (norm.includes("蕎麦屋") || norm.includes("そば屋") || norm.includes("立ち食い蕎麦")) {
         return `
           <div class="search-card">
@@ -1656,7 +1680,7 @@
             <div class="search-card-title">三崎駅前の新店・立ち食い蕎麦屋が話題に</div>
             <div class="search-card-body">
               三崎駅北口に新しくオープンした立ち食い蕎麦屋。隣には「坐禅教室 牡丹」、その隣には「ウォーキングスクール リリー」が並んでいます。<br/><br/>
-              美人の立ち振る舞いを表すことわざ<strong>「立てば〇〇、座れば牡丹、歩く姿は百合の花」</strong>にちなんだ並びだと地元の間で話題になっています。
+              美人の立ち振る舞いを表すことわざ「立てば〇〇、座れば牡丹、歩く姿は百合の花」にちなんだ並びだと地元の間で話題になっています。
             </div>
           </div>
         `;
@@ -1668,7 +1692,7 @@
             <div class="search-card-title">標準電卓アプリの隠しコマンド・裏技まとめ</div>
             <div class="search-card-body">
               一部の端末では、電卓の特定計算式を使って端末内の指定ファイルのパスワードを隠す機能が存在します。<br/><br/>
-              電卓で <strong>123456789+123456789=</strong> を打つと、隠しパスワード（数字4桁）が表示されます。
+              電卓で 123456789+123456789= を打つと、隠しパスワード（数字4桁）が表示されます。
             </div>
           </div>
         `;
